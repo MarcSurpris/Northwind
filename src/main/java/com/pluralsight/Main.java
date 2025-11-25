@@ -4,52 +4,94 @@ import java.sql.*;
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) throws ClassNotFoundException, SQLException {
-        try {
+    public static void main(String[] args)  {
             if (args.length != 2) {
-                System.out.println("");
+                System.out.println("Please enter either Id, ProductName, price, or stock : ");
                 System.exit(1);
             }
-
-            Scanner scanner = new Scanner(System.in);
 
             String username = args[0];
             String password = args[1];
 
-            System.out.print("Please enter either Id, ProductName, price, or stock");
+            Connection connection = null;
+            try{
+                Class.forName("com.mysql.cj.jdbc.Driver");
 
-            Class.forName("com.mysql.cj.jdbc.Driver");
-
-            Connection connection = DriverManager.getConnection(
+                connection = DriverManager.getConnection(
                     "jdbc:mysql://localhost:3306/northwind",
                     username,
                     password
 
             );
 
-            String query = "SELECT ProductId, ProudctName, UnitPrice, UnitsInStock FROM product";
+            Scanner scanner = new Scanner(System.in);
 
-            PreparedStatement statement = connection.prepareStatement(query);
-            ResultSet results = statement.executeQuery(query);
+            while (true) {
+                System.out.println("What do you want to do?");
+                System.out.println("1) Display all products");
+                System.out.println("2) Display all customers");
+                System.out.println("0) Exit");
+                System.out.print("Select an option: ");
 
-            while (results.next()) {
-                int ProductId = results.getInt("ProductId");
-                String ProductName = results.getString("ProductName");
-                double price = results.getDouble("Price");
-                int stock = results.getInt("stock");
-                System.out.println("ProductId" + ProductId);
-                System.out.println("ProductName" + ProductName);
-                System.out.println("price" + price);
-                System.out.println("stock" + stock);
+                int option = scanner.nextInt();
+
+                if (option == 0) {
+                    break;
+                } else if (option == 1) {
+                    String query = "SELECT ProductId, ProductName, UnitPrice, UnitsInStock FROM products";
+                    PreparedStatement statement = connection.prepareStatement(query);
+                    ResultSet results = statement.executeQuery(query);
+
+
+                    while (results.next()) {
+                        int ProductId = results.getInt("ProductId");
+                        String ProductName = results.getString("ProductName");
+                        double UnitPrice = results.getDouble("UnitPrice");
+                        int UnitsInStock = results.getInt("UnitsInStock");
+
+                        System.out.println("ProductId : " + ProductId);
+                        System.out.println("ProductName: " + ProductName);
+                        System.out.println("UnitPrice: " + UnitPrice);
+                        System.out.println("UnitsInStock: " + UnitsInStock);
+                        System.out.println("-----------------------------------");
+                    }
+                    results.close();
+                    statement.close();
+                } else if (option == 2) {
+                    String query = "SELECT ContactName, CompanyName, City, Country, Phone FROM Customers ORDER BY Country";
+                    PreparedStatement statement = connection.prepareStatement(query);
+                    ResultSet results = statement.executeQuery();
+
+                    while (results.next()) {
+                        String contactName = results.getString("ContactName");
+                        String companyName = results.getString("CompanyName");
+                        String city = results.getString("City");
+                        String country = results.getString("Country");
+                        String phone = results.getString("Phone");
+
+                        System.out.println("ContactName: " + contactName);
+                        System.out.println("CompanyName: " + companyName);
+                        System.out.println("City: " + city);
+                        System.out.println("Country: " + country);
+                        System.out.println("Phone: " + phone);
+                    }
+
+                    results.close();
+                    statement.close();
+                } else {
+                    System.out.println("Invalid option. Please try again");
+                }
             }
-
-            results.close();
-            statement.close();
-            connection.close();
-
-
-        } catch (ClassNotFoundException | SQLException e) {
+        } catch (ClassNotFoundException | SQLException e ){
             e.printStackTrace();
+        } finally {
+            if (connection != null) {
+                try{
+                    connection.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
         }
     }
 }
